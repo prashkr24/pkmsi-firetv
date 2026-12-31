@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070910" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AuraTV Remote · Fire TV Control Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== LOGIN GATE ==================== -->
+  <main id="loginView" class="login-view">
+    <section id="loginCard" class="glass-card login-card" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="21" fill="none" stroke="url(#brandGrad)" stroke-width="3.5" />
+            <circle cx="32" cy="32" r="8" fill="#ffffff" />
+            <circle cx="32" cy="17" r="2" fill="rgba(255,255,255,0.75)" />
+            <circle cx="32" cy="47" r="2" fill="rgba(255,255,255,0.75)" />
+            <circle cx="17" cy="32" r="2" fill="rgba(255,255,255,0.75)" />
+            <circle cx="47" cy="32" r="2" fill="rgba(255,255,255,0.75)" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="loginTitle" class="login-title">AuraTV Remote</h1>
+          <p class="login-subtitle">Fire TV Stick 4K Max · Control Studio</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="usernameInput" class="field-label">Username</label>
+          <input
+            id="usernameInput"
+            name="username"
+            type="text"
+            class="glass-input"
+            placeholder="Enter username"
+            autocomplete="username"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="passwordInput" class="field-label">Password</label>
+          <div class="input-with-action">
+            <input
+              id="passwordInput"
+              name="password"
+              type="password"
+              class="glass-input"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePwdBtn"
+              class="input-icon-btn"
+              aria-label="Toggle password visibility"
+              title="Show / hide password"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label class="checkbox-label">
+            <input id="rememberMe" type="checkbox" checked />
+            <span>Remember me on this device</span>
+          </label>
+        </div>
+
+        <p id="loginError" class="login-error" role="alert" hidden></p>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full">
+          <span>Sign In</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span class="pill pill-muted">
+          <span class="status-dot dot-sky"></span>
+          Local Bridge &amp; AuraTV LAN Ready
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell" hidden>
+    <!-- Top Glass Navigation Header -->
+    <header class="top-bar glass-bar">
+      <div class="top-bar-left">
+        <div class="mini-brand">
+          <img src="./favicon.svg" alt="" width="28" height="28" class="mini-brand-icon" />
+          <div class="mini-brand-text">
+            <span class="mini-brand-name">AuraTV</span>
+            <span class="mini-brand-sub" id="deviceLabel">Fire TV 4K Max</span>
+          </div>
+        </div>
+
+        <button id="connPillBtn" type="button" class="conn-pill conn-demo" title="Configure bridge or Fire TV connection">
+          <span id="connDot" class="status-dot"></span>
+          <span id="connLabel">Demo Mode</span>
+        </button>
+      </div>
+
+      <!-- Segmented Tab Navigation -->
+      <nav class="tab-nav" role="tablist" aria-label="Control sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="remote">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="6" y="2" width="12" height="20" rx="5" />
+            <circle cx="12" cy="9" r="3" />
+            <line x1="10" y1="16" x2="14" y2="16" />
+          </svg>
+          <span>Remote</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="apps">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="3" y="3" width="7" height="7" rx="2" />
+            <rect x="14" y="3" width="7" height="7" rx="2" />
+            <rect x="3" y="14" width="7" height="7" rx="2" />
+            <rect x="14" y="14" width="7" height="7" rx="2" />
+          </svg>
+          <span>Apps</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="studio">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <circle cx="9" cy="7" r="2" fill="currentColor" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+            <circle cx="15" cy="17" r="2" fill="currentColor" />
+          </svg>
+          <span>AuraTV Studio</span>
+        </button>
+      </nav>
+
+      <div class="top-bar-right">
+        <button id="openSetupBtn" type="button" class="btn btn-ghost btn-sm" title="Connection &amp; Bridge Settings">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="hide-xs">Connect</span>
+        </button>
+        <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm" title="Sign out">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="hide-xs">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Offline / Bridge Startup Helper Banner (shown cleanly when not connected to live bridge) -->
+    <section id="offlineBanner" class="offline-banner glass-card" aria-label="Bridge connection helper">
+      <div class="offline-banner-info">
+        <span class="status-dot dot-amber"></span>
+        <div>
+          <strong>Demo / Offline Preview</strong>
+          <span class="muted"> · Start your Windows ADB bridge to control your Fire TV over ADB live:</span>
+        </div>
+      </div>
+      <div class="offline-banner-actions">
+        <code class="cmd-snippet">python firetv_bridge.py</code>
+        <button id="copyCmdBtn" type="button" class="btn btn-ghost btn-xs">Copy</button>
+        <button id="connectBridgeNowBtn" type="button" class="btn btn-primary btn-xs">Connect Bridge</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: SIRI-STYLE REMOTE ==================== -->
+    <section id="tab-remote" class="tab-panel active" role="tabpanel">
+      <div class="remote-grid">
+        <!-- Left Column: Apple Siri Remote Hardware Card -->
+        <div class="glass-card remote-chassis">
+          <div class="remote-header">
+            <span class="section-eyebrow">Siri-Style Remote</span>
+            <button id="powerBtn" type="button" class="icon-circle-btn btn-danger-soft" data-key="SLEEP" title="Sleep / Power">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                <line x1="12" y1="2" x2="12" y2="12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Tactile Circular Clickpad (D-Pad + Center Select) -->
+          <div class="clickpad-wrap">
+            <div class="clickpad" role="group" aria-label="Directional Pad">
+              <button type="button" class="pad-dir pad-up" data-key="UP" aria-label="Up (Arrow Up)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </button>
+              <button type="button" class="pad-dir pad-right" data-key="RIGHT" aria-label="Right (Arrow Right)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+              <button type="button" class="pad-dir pad-down" data-key="DOWN" aria-label="Down (Arrow Down)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <button type="button" class="pad-dir pad-left" data-key="LEFT" aria-label="Left (Arrow Left)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <button type="button" class="pad-center" data-key="SELECT" aria-label="Select (Enter)">
+                <span>OK</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Navigation Row: Back, Home, Settings (Long Home), Menu (Control Center) -->
+          <div class="remote-btn-row cols-2">
+            <button type="button" class="remote-pill-btn" data-key="BACK" title="Back (Esc / Backspace)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <button type="button" class="remote-pill-btn" data-key="HOME" title="Home (H)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              </svg>
+              <span>Home</span>
+            </button>
+          </div>
+
+          <div class="remote-btn-row cols-2">
+            <button type="button" class="remote-pill-btn" data-key="HOME_LONG" title="Long-Press Home / Fire OS Settings (Shift+H)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+              <span>Fire Settings</span>
+            </button>
+            <button type="button" class="remote-pill-btn" data-key="MENU" title="Menu / AuraTV Control Center (M)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+              <span>Control Center</span>
+            </button>
+          </div>
+
+          <!-- Media Transport Row -->
+          <div class="remote-btn-row cols-3">
+            <button type="button" class="remote-pill-btn compact" data-key="REWIND" aria-label="Rewind">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 19 2 12 11 5 11 19" />
+                <polygon points="22 19 13 12 22 5 22 19" />
+              </svg>
+            </button>
+            <button type="button" class="remote-pill-btn compact btn-accent-soft" data-key="PLAY_PAUSE" aria-label="Play / Pause (Space)" title="Play / Pause (Space)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 13 12 5 20 5 4" />
+                <line x1="16" y1="5" x2="16" y2="19" />
+                <line x1="20" y1="5" x2="20" y2="19" />
+              </svg>
+            </button>
+            <button type="button" class="remote-pill-btn compact" data-key="FAST_FORWARD" aria-label="Fast Forward">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 19 22 12 13 5 13 19" />
+                <polygon points="2 19 11 12 2 5 2 19" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Volume Rocker + Mute -->
+          <div class="volume-row">
+            <button type="button" class="remote-pill-btn compact" data-key="VOLUME_DOWN" aria-label="Volume Down (-)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Vol −</span>
+            </button>
+            <button type="button" class="remote-pill-btn compact" data-key="VOLUME_MUTE" aria-label="Mute (0)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+            <button type="button" class="remote-pill-btn compact" data-key="VOLUME_UP" aria-label="Volume Up (+)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Vol +</span>
+            </button>
+          </div>
+
+          <!-- Keyboard Shortcut Legend -->
+          <div class="kbd-legend" aria-label="Keyboard shortcuts">
+            <span><kbd>↑↓←→</kbd> D-Pad</span>
+            <span><kbd>Enter</kbd> Select</span>
+            <span><kbd>Esc</kbd> Back</span>
+            <span><kbd>H</kbd> Home</span>
+            <span><kbd>M</kbd> Menu</span>
+            <span><kbd>Space</kbd> Play</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Screen Preview + Text Input Sender -->
+        <div class="remote-right-col">
+          <!-- Live Screen Preview Card -->
+          <div class="glass-card screen-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Live TV Screen Preview</h2>
+                <p id="screenStatusText" class="card-sub">Ready · Connect bridge for live Fire TV target</p>
+              </div>
+              <div class="card-actions">
+                <label class="toggle-chip" title="Auto refresh screen every 2 seconds">
+                  <input id="autoRefreshToggle" type="checkbox" />
+                  <span>Auto 2s</span>
+                </label>
+                <button id="refreshScreenBtn" type="button" class="btn btn-ghost btn-sm">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+                <button id="launchScrcpyBtn" type="button" class="btn btn-primary btn-sm" title="Launch 60 FPS scrcpy desktop mirror on Windows">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  </svg>
+                  <span>Open 60 FPS scrcpy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tv-bezel">
+              <img id="liveScreenImg" class="live-screen-img" alt="Live Fire TV screen capture" hidden />
+              <!-- Sleek AuraTV Demo Preview Canvas (shown until live screenshot arrives) -->
+              <div id="demoScreenPlaceholder" class="demo-tv-screen">
+                <div class="demo-tv-hud">
+                  <span class="demo-pill">AuraTV · Fire TV 4K Max</span>
+                  <span id="demoTvClock" class="demo-clock">--:--</span>
+                </div>
+                <div class="demo-tv-hero">
+                  <span class="demo-kicker">Continue Watching · Top Shelf</span>
+                  <h3 id="demoTvAction">Ready for Remote Input</h3>
+                  <p id="demoTvHint">Click Refresh or enable Auto 2s when connected to your Windows ADB bridge.</p>
+                </div>
+                <div class="demo-tv-dock">
+                  <span class="demo-dock-chip chip-jellyfin">Jellyfin</span>
+                  <span class="demo-dock-chip chip-plex">Plex</span>
+                  <span class="demo-dock-chip chip-netflix">Netflix</span>
+                  <span class="demo-dock-chip chip-appletv">tv+</span>
+                  <span class="demo-dock-chip chip-prime">Prime</span>
+                  <span class="demo-dock-chip chip-youtube">YouTube</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Input Sender Card -->
+          <div class="glass-card text-sender-card">
+            <div class="card-head compact">
+              <div>
+                <h2 class="card-title">Keyboard &amp; Search Input</h2>
+                <p class="card-sub">Type text directly into Fire TV search bars and login fields</p>
+              </div>
+            </div>
+            <form id="textSenderForm" class="text-sender-form">
+              <input
+                id="tvTextInput"
+                type="text"
+                class="glass-input"
+                maxlength="200"
+                placeholder="Type search query (e.g. Dune Part Two, Severance)..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+            <div class="text-sender-footer">
+              <label class="checkbox-label small">
+                <input id="sendWithEnter" type="checkbox" checked />
+                <span>Press Enter after sending</span>
+              </label>
+              <div class="text-quick-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-key="DEL">Backspace</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-key="ENTER">Enter</button>
+                <button type="button" id="clearTextBtn" class="btn btn-ghost btn-xs">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: APPS LAUNCHER ==================== -->
+    <section id="tab-apps" class="tab-panel" role="tabpanel" hidden>
+      <div class="glass-card apps-section">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Pinned &amp; Streaming Apps</h2>
+            <p class="card-sub">1-click launch on Fire TV Stick 4K Max</p>
+          </div>
+          <div class="card-actions">
+            <input id="appSearchInput" type="search" class="glass-input input-sm" placeholder="Filter apps..." />
+            <button id="refreshAppsBtn" type="button" class="btn btn-ghost btn-sm">Refresh Installed</button>
+          </div>
+        </div>
+
+        <h3 class="row-label">Top Shelf &amp; Dock Favorites</h3>
+        <div id="curatedFavoritesGrid" class="app-tile-grid"></div>
+
+        <h3 class="row-label">Streaming, Media &amp; System</h3>
+        <div id="curatedMoreGrid" class="app-tile-grid"></div>
+      </div>
+
+      <div class="glass-card apps-section">
+        <div class="card-head compact">
+          <div>
+            <h2 class="card-title">Installed Fire TV Packages</h2>
+            <p id="installedAppsMeta" class="card-sub">Connect to bridge to load all installed packages dynamically</p>
+          </div>
+        </div>
+        <div id="dynamicAppsList" class="dynamic-apps-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AURATV STUDIO & FIRE TV CONTROL ==================== -->
+    <section id="tab-studio" class="tab-panel" role="tabpanel" hidden>
+      <div class="studio-grid">
+        <!-- Theme & Top Shelf Control -->
+        <div class="glass-card studio-card">
+          <div class="card-head compact">
+            <div>
+              <h2 class="card-title">AuraTV Appearance</h2>
+              <p class="card-sub">Switch launcher theme &amp; Top Shelf style live</p>
+            </div>
+          </div>
+
+          <div class="studio-block">
+            <span class="field-label">Theme</span>
+            <div class="theme-grid" role="group" aria-label="AuraTV Theme">
+              <button type="button" class="theme-option active" data-studio-theme="dark">
+                <span class="theme-swatch swatch-dark"></span>
+                <strong>Dark Glass</strong>
+                <small>Atmospheric tint</small>
+              </button>
+              <button type="button" class="theme-option" data-studio-theme="oled">
+                <span class="theme-swatch swatch-oled"></span>
+                <strong>OLED</strong>
+                <small>Pure #000000</small>
+              </button>
+              <button type="button" class="theme-option" data-studio-theme="aerial">
+                <span class="theme-swatch swatch-aerial"></span>
+                <strong>Aerial</strong>
+                <small>Alpine aurora</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="studio-block">
+            <span class="field-label">Top Shelf Mode</span>
+            <div class="segmented-control" role="group" aria-label="Top Shelf Mode">
+              <button type="button" class="seg-item active" data-studio-shelf="media">Media + Ambient</button>
+              <button type="button" class="seg-item" data-studio-shelf="ambient">Pure Ambient</button>
+            </div>
+          </div>
+
+          <div class="studio-actions">
+            <button id="applyAppearanceBtn" type="button" class="btn btn-primary">Apply to AuraTV</button>
+            <button id="openCcOnTvBtn" type="button" class="btn btn-ghost">Toggle Control Center</button>
+          </div>
+        </div>
+
+        <!-- Home Override Switcher -->
+        <div class="glass-card studio-card">
+          <div class="card-head compact">
+            <div>
+              <h2 class="card-title">Active Home Override</h2>
+              <p class="card-sub">Safely switch which launcher handles the Fire TV Home button</p>
+            </div>
+            <span id="activeLauncherBadge" class="pill pill-emerald">AuraTV</span>
+          </div>
+
+          <div class="launcher-switch-grid">
+            <button type="button" class="launcher-choice active" data-launcher="auratv">
+              <span class="choice-title">AuraTV</span>
+              <span class="choice-sub">Apple tvOS Glass Launcher</span>
+              <code class="choice-pkg">com.pkmsi.tvoslauncher</code>
+            </button>
+            <button type="button" class="launcher-choice" data-launcher="projectivy">
+              <span class="choice-title">Projectivy</span>
+              <span class="choice-sub">Restore previous custom launcher</span>
+              <code class="choice-pkg">com.spocky.projengmenu</code>
+            </button>
+            <button type="button" class="launcher-choice" data-launcher="stock">
+              <span class="choice-title">Stock Fire TV</span>
+              <span class="choice-sub">Disable accessibility override</span>
+              <code class="choice-pkg">com.amazon.tv.launcher</code>
+            </button>
+          </div>
+
+          <p class="hint-note">
+            Safety guarantee: Fire OS Settings, Quick Settings, and system overlays are never blocked by AuraTV.
+          </p>
+        </div>
+
+        <!-- Jellyfin & Plex Server Config -->
+        <div class="glass-card studio-card">
+          <div class="card-head compact">
+            <div>
+              <h2 class="card-title">Jellyfin &amp; Plex Media Shelf</h2>
+              <p class="card-sub">Push server credentials to AuraTV for live Continue Watching</p>
+            </div>
+          </div>
+
+          <form id="mediaConfigForm" class="studio-form">
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="jellyfinUrlInput" class="field-label">Jellyfin Server URL</label>
+                <input id="jellyfinUrlInput" type="url" class="glass-input" placeholder="http://192.168.1.x:8096" />
+              </div>
+              <div class="field-group">
+                <label for="jellyfinKeyInput" class="field-label">Jellyfin API Key</label>
+                <input id="jellyfinKeyInput" type="password" class="glass-input" placeholder="Paste Jellyfin API key" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="plexUrlInput" class="field-label">Plex Server URL</label>
+                <input id="plexUrlInput" type="url" class="glass-input" placeholder="http://192.168.1.x:32400" />
+              </div>
+              <div class="field-group">
+                <label for="plexTokenInput" class="field-label">Plex X-Plex-Token</label>
+                <input id="plexTokenInput" type="password" class="glass-input" placeholder="Paste Plex token" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="studio-actions">
+              <button type="submit" class="btn btn-primary">Push Media Config</button>
+              <button type="button" id="refreshMediaShelfBtn" class="btn btn-ghost">Refresh Top Shelf</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Custom Aerial Wallpaper Uploader -->
+        <div class="glass-card studio-card">
+          <div class="card-head compact">
+            <div>
+              <h2 class="card-title">Custom Aerial Wallpaper</h2>
+              <p class="card-sub">Upload a 16:9 image directly to AuraTV's Aerial theme</p>
+            </div>
+          </div>
+
+          <div id="wallpaperDropzone" class="wallpaper-dropzone" tabindex="0" role="button" aria-label="Choose wallpaper image">
+            <input id="wallpaperFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            <img id="wallpaperPreviewImg" class="wallpaper-preview" alt="Selected custom wallpaper preview" hidden />
+            <div id="wallpaperPlaceholder" class="wallpaper-placeholder">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Drop image here or click to browse</span>
+              <small>Auto-scaled to crisp 1080p JPEG for Fire TV</small>
+            </div>
+          </div>
+
+          <div class="studio-actions">
+            <button id="uploadWallpaperBtn" type="button" class="btn btn-primary" disabled>Push Wallpaper to TV</button>
+            <button id="resetWallpaperBtn" type="button" class="btn btn-ghost">Reset Default</button>
+          </div>
+        </div>
+
+        <!-- Live Fire TV Diagnostics -->
+        <div class="glass-card studio-card span-full">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Fire TV Stick 4K Max Diagnostics</h2>
+              <p id="diagTimestamp" class="card-sub">Live ADB telemetry &amp; logcat errors</p>
+            </div>
+            <div class="card-actions">
+              <button id="refreshDiagBtn" type="button" class="btn btn-primary btn-sm">Run Diagnostics</button>
+            </div>
+          </div>
+
+          <div class="diag-metrics">
+            <div class="metric-tile">
+              <span class="metric-label">Device &amp; OS</span>
+              <strong id="diagModel" class="metric-val">AFTKA · Fire OS 7 (API 28)</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Free RAM</span>
+              <strong id="diagRam" class="metric-val">—</strong>
+              <div class="ram-bar"><div id="diagRamFill" class="ram-fill" style="width: 0%;"></div></div>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Foreground App</span>
+              <strong id="diagForeground" class="metric-val mono">—</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Private DNS</span>
+              <strong id="diagDns" class="metric-val">—</strong>
+            </div>
+            <div class="metric-tile span-2">
+              <span class="metric-label">Accessibility Services</span>
+              <strong id="diagAccessibility" class="metric-val mono">—</strong>
+            </div>
+          </div>
+
+          <details class="logcat-drawer">
+            <summary>Recent Logcat Errors (<span id="logcatCount">0</span>)</summary>
+            <pre id="diagLogcat" class="logcat-pre">Connect to your Windows ADB bridge and click "Run Diagnostics" to inspect recent errors.</pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== CONNECTION SETTINGS MODAL ==================== -->
+  <div id="connModalBackdrop" class="modal-backdrop" hidden>
+    <div class="glass-card modal-card" role="dialog" aria-modal="true" aria-labelledby="connModalTitle">
+      <div class="card-head compact">
+        <div>
+          <h2 id="connModalTitle" class="card-title">Connection Engine</h2>
+          <p class="card-sub">Configure Local Windows ADB Bridge or Direct AuraTV LAN API</p>
+        </div>
+        <button id="closeConnModalBtn" type="button" class="icon-circle-btn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="connSettingsForm" class="studio-form">
+        <div class="field-group">
+          <label for="connModeSelect" class="field-label">Connection Mode</label>
+          <select id="connModeSelect" class="glass-input">
+            <option value="bridge">Primary: Local Windows ADB Bridge (127.0.0.1:8765)</option>
+            <option value="lan">Secondary: Direct Fire TV AuraTV LAN API (your-firetv-ip:8899)</option>
+            <option value="demo">Demo / Offline Preview Mode</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="bridgeUrlInput" class="field-label">Local Bridge or Tunnel URL</label>
+          <input id="bridgeUrlInput" type="url" class="glass-input" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765" />
+          <small class="field-hint">Browsers allow HTTPS GitHub Pages to reach <code>http://127.0.0.1:8765</code> directly on your PC.</small>
+        </div>
+
+        <div class="field-group">
+          <label for="lanApiUrlInput" class="field-label">Direct AuraTV LAN API URL</label>
+          <input id="lanApiUrlInput" type="url" class="glass-input" value="" placeholder="http://192.168.1.x:8899" />
+          <small class="field-hint">Best used when opening the remote over local HTTP (<code>http://localhost:8765</code>).</small>
+        </div>
+
+        <div id="modalAuthBox" class="bridge-auth-box" hidden>
+          <div class="bridge-auth-head">
+            <span class="status-dot dot-sky"></span>
+            <div>
+              <strong id="modalAuthTitle" class="bridge-auth-title">Bridge Sign-In Required</strong>
+              <p id="modalAuthSubtitle" class="field-hint">
+                Credentials are never persisted in browser storage. Sign in to issue a fresh ephemeral Bearer token.
+              </p>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="modalAuthUserInput" class="field-label">Username</label>
+              <input
+                id="modalAuthUserInput"
+                type="text"
+                class="glass-input"
+                placeholder="Enter username"
+                autocomplete="username"
+                spellcheck="false"
+              />
+            </div>
+            <div class="field-group">
+              <label for="modalAuthPassInput" class="field-label">Password</label>
+              <input
+                id="modalAuthPassInput"
+                type="password"
+                class="glass-input"
+                placeholder="Enter password"
+                autocomplete="current-password"
+              />
+            </div>
+          </div>
+          <p id="modalAuthError" class="login-error" role="alert" hidden></p>
+        </div>
+
+        <label class="checkbox-label small">
+          <input id="autoProbeCheckbox" type="checkbox" />
+          <span>Automatically probe local bridge on page load</span>
+        </label>
+
+        <div class="setup-snippet-box">
+          <div class="snippet-header">
+            <span>Windows 1-Command Bridge Startup</span>
+            <button type="button" id="modalCopyCmdBtn" class="btn btn-ghost btn-xs">Copy</button>
+          </div>
+          <code>python firetv_bridge.py</code>
+        </div>
+
+        <div class="studio-actions">
+          <button type="submit" class="btn btn-primary">Test &amp; Connect</button>
+          <button type="button" id="switchDemoBtn" class="btn btn-ghost">Use Demo Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

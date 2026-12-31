@@ -1,0 +1,17 @@
+{
+  "name": "AuraTV Fire TV Remote & Studio",
+  "short_name": "AuraTV Remote",
+  "description": "Apple tvOS-inspired remote control and AuraTV launcher studio for Fire TV Stick 4K Max.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070910",
+  "theme_color": "#0b101c",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
